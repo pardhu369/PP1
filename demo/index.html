@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound theatre</title>
+<meta name="claude:search" content="A phonics game for young children. A child slides along letter sounds to read a word and open a theatre curtain, drags letter tiles to spell it, then traces it on four-line paper. Bright illustrated stage with sun, pig, frog and fish. Also: reading game, CVC words, letter tracing.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191738);--ink:light-dark(#221d4f,#f5f3ff);--soft:light-dark(#eceafd,#2c2959);--guide:light-dark(#d5d1f2,#484386);--red:#d92f3c;--blue:#2457d6;--team:#7a2fc0;--gold:#ffc52e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Andika,"Comic Sans MS",sans-serif;display:flex;flex-direction:column;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+
+#stage{position:relative;flex:1 1 42%;min-height:210px;overflow:hidden;background:#7a1420}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.curtain{position:absolute;top:0;bottom:0;width:51%;transition:transform 1s cubic-bezier(.6,0,.2,1);background:repeating-linear-gradient(90deg,#d92f3c 0 26px,#b9202f 26px 44px,#e8495a 44px 58px);border-bottom:12px solid var(--gold)}
+.curtain.l{left:0}.curtain.r{right:0}
+.open .l{transform:translateX(-92%)}.open .r{transform:translateX(92%)}
+#stage::after{content:"";position:absolute;inset:0 0 auto;height:26px;background:radial-gradient(circle at 24px 0,#b9202f 23px,transparent 24px) 0 0/48px 26px}
+#pals{position:absolute;z-index:2;top:34px;left:0;right:0;display:flex;justify-content:center;gap:10px}
+#pals button{width:54px;height:54px;border-radius:50%;background:#fff;padding:5px;box-shadow:0 3px 0 #0004;color:#221d4f;font-weight:700;font-size:22px}
+#pals button[aria-current=true]{box-shadow:0 0 0 5px var(--gold)}
+#pals svg{width:100%;height:100%;display:block}
+#hero{transform-box:fill-box;transform-origin:50% 100%}
+.party #hero{animation:hop .55s 5 ease-in-out}
+@keyframes hop{50%{transform:translateY(-34px) rotate(5deg)}}
+
+#panel{flex:1 1 58%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 16px 18px}
+nav{display:flex;gap:8px;background:var(--soft);border-radius:30px;padding:5px}
+nav button{background:none;border-radius:25px;padding:0 22px;min-height:46px;font-weight:700}
+nav [aria-current=true]{background:var(--gold);color:#221d4f}
+.play{flex:1;width:100%;max-width:820px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.hint{margin:0;text-align:center;font-size:19px}
+.row{display:flex;justify-content:center;gap:clamp(8px,2vw,18px);flex-wrap:wrap}
+.tile,.slot{width:clamp(66px,17vw,112px);height:clamp(74px,18vw,116px);border-radius:20px;font-size:clamp(46px,11vw,76px);line-height:1;font-weight:700}
+.wide{width:clamp(96px,23vw,156px)}
+.tile{background:var(--blue);color:#fff;box-shadow:0 7px 0 #0005;display:grid;place-items:center;padding:0 0 .12em;touch-action:none;transition:scale .15s}
+.tile.v{background:var(--red)}.tile.t{background:var(--team)}
+.tile.lit{scale:1.13;box-shadow:0 0 0 6px var(--gold)}
+.tile.drag{position:relative;z-index:9;scale:1.1}
+.tile.used{visibility:hidden}
+.tile.no{animation:no .4s}
+@keyframes no{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.slot{border:4px dashed var(--guide);display:grid;place-items:center}
+.slot .tile{width:100%;height:100%;box-shadow:none;border-radius:15px}
+#slide{appearance:none;-webkit-appearance:none;width:min(100%,560px);height:64px;margin:0;background:linear-gradient(var(--soft),var(--soft)) center/100% 26px no-repeat;border-radius:32px;touch-action:none;cursor:grab}
+#slide::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:64px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12h11M12 6l6 6-6 6' fill='none' stroke='%23221d4f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/62% no-repeat;border:0;box-shadow:0 5px 0 #c98d00}
+#slide::-moz-range-thumb{width:64px;height:64px;border-radius:50%;background:var(--gold);border:0}
+.big{background:var(--gold);color:#221d4f;border-radius:32px;min-height:58px;padding:0 28px;font-size:20px;font-weight:700;box-shadow:0 5px 0 #c98d00}
+.quiet{background:var(--soft);border-radius:28px;min-height:48px;padding:0 20px}
+#paper{width:100%;height:clamp(170px,32vh,300px);touch-action:none;cursor:crosshair}
+#paper path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gd{stroke:var(--guide);stroke-width:15}.ink{stroke:var(--blue);stroke-width:12}.ink.v{stroke:var(--red)}.ink.t{stroke:var(--team)}
+.bit{position:fixed;z-index:20;width:14px;height:20px;top:-24px;border-radius:3px;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media(max-height:640px){.play{gap:9px}#panel{gap:7px;padding-top:9px}#stage{min-height:170px}}
+@media(min-aspect-ratio:5/4) and (min-width:640px){body{flex-direction:row}#stage{flex:0 0 40%}#panel{flex:1;overflow-y:auto}.tile,.slot{width:clamp(58px,9vw,108px);height:clamp(66px,9.6vw,112px);font-size:clamp(40px,6.4vw,74px)}.wide{width:clamp(86px,13vw,150px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bit{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="sun" viewBox="0 0 200 200">
+  <g fill="#ff9d1f"><path id="ray" d="M88 34 100 2l12 32z"/><use href="#ray" transform="rotate(45 100 100)"/><use href="#ray" transform="rotate(90 100 100)"/><use href="#ray" transform="rotate(135 100 100)"/><use href="#ray" transform="rotate(180 100 100)"/><use href="#ray" transform="rotate(225 100 100)"/><use href="#ray" transform="rotate(270 100 100)"/><use href="#ray" transform="rotate(315 100 100)"/></g>
+  <circle cx="100" cy="100" r="60" fill="#ffd23c"/><path d="M147 63a60 60 0 1 1-91 78 66 66 0 0 0 91-78z" fill="#ffb521"/>
+  <circle cx="80" cy="92" r="8" fill="#3b2352"/><circle cx="120" cy="92" r="8" fill="#3b2352"/><circle cx="83" cy="89" r="3" fill="#fff"/><circle cx="123" cy="89" r="3" fill="#fff"/>
+  <path d="M78 112q22 26 44 0z" fill="#a62b3a"/><circle cx="66" cy="110" r="8" fill="#ff8f5c"/><circle cx="134" cy="110" r="8" fill="#ff8f5c"/>
+ </symbol>
+ <symbol id="pig" viewBox="0 0 200 200">
+  <path d="M170 118q26-8 18-26t-16 2q4 10 18 4" fill="none" stroke="#e8799a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M58 150h22v42H58zM126 150h22v42h-22z" fill="#e8799a"/><path d="M58 182h22v12H58zM126 182h22v12h-22z" fill="#7d3b57"/>
+  <ellipse cx="106" cy="124" rx="70" ry="50" fill="#ffa3bd"/><path d="M174 116a70 50 0 0 1-134 24q70 34 134-24z" fill="#f286a5"/>
+  <path d="M36 58 30 20q26 2 36 24zM100 44q12-22 36-22l-10 38z" fill="#e8799a"/>
+  <circle cx="80" cy="82" r="46" fill="#ffb3c8"/><ellipse cx="78" cy="96" rx="23" ry="16" fill="#f286a5"/><ellipse cx="70" cy="96" rx="4" ry="7" fill="#7d3b57"/><ellipse cx="86" cy="96" rx="4" ry="7" fill="#7d3b57"/>
+  <circle cx="60" cy="70" r="6" fill="#3b2352"/><circle cx="98" cy="70" r="6" fill="#3b2352"/><path d="M68 117q10 8 20 0" fill="none" stroke="#7d3b57" stroke-width="4" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="frog" viewBox="0 0 200 200">
+  <path d="M42 120q-34 12-26 54l-14 14h54l14-40zM158 120q34 12 26 54l14 14h-54l-14-40z" fill="#2f8f3c"/>
+  <ellipse cx="100" cy="134" rx="58" ry="54" fill="#54bd4a"/><ellipse cx="100" cy="150" rx="38" ry="36" fill="#d5f29a"/>
+  <path d="M66 150v38H50M134 150v38h16" fill="none" stroke="#3ea340" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="66" cy="48" r="24" fill="#54bd4a"/><circle cx="134" cy="48" r="24" fill="#54bd4a"/><ellipse cx="100" cy="82" rx="66" ry="42" fill="#5fcb54"/>
+  <circle cx="66" cy="46" r="15" fill="#fff"/><circle cx="134" cy="46" r="15" fill="#fff"/><circle cx="69" cy="48" r="8" fill="#3b2352"/><circle cx="131" cy="48" r="8" fill="#3b2352"/>
+  <path d="M54 88q46 34 92 0" fill="none" stroke="#1e6b30" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="80" r="7" fill="#ff9f8a"/><circle cx="148" cy="80" r="7" fill="#ff9f8a"/>
+ </symbol>
+ <symbol id="fish" viewBox="0 0 200 200">
+  <path d="M136 100 194 54q-12 46 0 92z" fill="#f0661d"/><path d="M70 58q30-38 66-18l-6 30zM80 142q16 32 46 22l-4-28z" fill="#f0661d"/>
+  <path d="M8 104q40-56 96-54 34 4 52 50-20 46-54 50-54 2-94-46z" fill="#ff8b2b"/><path d="M8 104q80 34 148-4-20 46-54 50-54 2-94-46z" fill="#f7741f"/>
+  <path d="M74 55q22 44 2 92l22 3q20-48-2-100zM116 53q16 44 0 94l14-9q12-38 0-76z" fill="#fff"/>
+  <circle cx="46" cy="90" r="12" fill="#fff"/><circle cx="44" cy="91" r="7" fill="#3b2352"/><path d="M16 112q12 10 24 4" fill="none" stroke="#a63c0e" stroke-width="4" stroke-linecap="round"/>
+ </symbol>
+</svg>
+
+<div id="stage">
+ <svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" id="scene"></svg>
+ <div class="curtain l"></div><div class="curtain r"></div>
+ <div id="pals" aria-label="Choose a word"></div>
+</div>
+
+<main id="panel">
+ <nav aria-label="Steps"><button data-s="0" id="s0">Read</button><button data-s="1" id="s1">Build</button><button data-s="2" id="s2">Write</button></nav>
+ <div class="play" id="play"></div>
+</main>
+
+<script src="sounds.js"></script>
+<script>
+{
+const $=q=>document.querySelector(q), play=$('#play'), stage=$('#stage');
+const V='aeiou';
+const WORDS=[
+ {w:'sun',u:['s','u','n'],x:['m','o'],bg:`<path fill="#6fc9f5" d="M0 0h800v400H0z"/><path fill="#fff" d="M60 150q10-40 50-30 20-40 60-14 44-4 40 44zM610 210q8-34 44-26 20-32 54-10 38-2 36 36z"/><path fill="#8bd05c" d="M0 330q200-80 420-20t380-20v110H0z"/><path fill="#5fb343" d="M0 370q260-60 800-6v36H0z"/>`,y:80},
+ {w:'pig',u:['p','i','g'],x:['b','e'],bg:`<path fill="#ffd97a" d="M0 0h800v400H0z"/><path fill="#c8402f" d="M90 300V160l80-60 80 60v140z"/><path fill="#8f2a22" d="M74 168l96-74 96 74-10 12-86-64-86 64zM144 220h52v80h-52z"/><path fill="#7cc04f" d="M0 290q400-50 800 0v110H0z"/><path stroke="#fff" stroke-width="12" fill="none" d="M560 210v110M620 210v110M680 210v110M740 210v110M540 240h260M540 285h260"/><ellipse cx="400" cy="366" rx="190" ry="26" fill="#8a5a35"/>`,y:140},
+ {w:'frog',u:['f','r','o','g'],x:['n','l'],bg:`<path fill="#bfeedd" d="M0 0h800v400H0z"/><path fill="#7ccfa3" d="M0 210q140-90 300-20t500-30v120H0z"/><path fill="#2b9fc4" d="M0 260h800v140H0z"/><path fill="#6cc7de" d="M60 300h120v7H60zM600 290h130v7H600zM90 370h90v7H90z"/><ellipse cx="400" cy="362" rx="180" ry="30" fill="#2f8f3c"/><ellipse cx="400" cy="354" rx="180" ry="28" fill="#6fc552"/><path stroke="#2f8f3c" stroke-width="9" d="M690 340V170M722 340V200"/><rect x="680" y="140" width="20" height="60" rx="10" fill="#8a5a35"/><rect x="712" y="170" width="20" height="56" rx="10" fill="#8a5a35"/>`,y:146},
+ {w:'fish',u:['f','i','sh'],x:['s','ch'],bg:`<path fill="#1390c9" d="M0 0h800v400H0z"/><path fill="#36aede" d="M120 0h110L90 400H-60zM420 0h70l-60 400H290zM640 0h90l40 400H650z"/><path fill="#f5d58c" d="M0 350q220-44 420-10t380-14v74H0z"/><path fill="none" stroke="#1d9c6c" stroke-width="16" stroke-linecap="round" d="M120 370q-30-50 0-90t0-80M160 372q24-40 0-70t4-60M690 360q-30-46 0-86t0-80"/><g fill="none" stroke="#fff" stroke-width="5"><circle cx="270" cy="160" r="12"/><circle cx="250" cy="116" r="8"/><circle cx="276" cy="80" r="15"/></g>`,y:110}];
+// Handwriting strokes: top line 0, middle 50, base 100, bottom 150
+const L={
+ s:[56,'M48 60C40 46 12 47 12 63 12 78 49 73 49 88 49 104 16 104 8 91'],
+ u:[60,'M10 50V80C10 106 48 106 48 78V50V100'],
+ n:[60,'M10 50V100V70C12 44 48 44 48 72V100'],
+ r:[48,'M12 50V100V72C14 54 26 47 42 53'],
+ f:[48,'M44 12C36-3 20 0 20 24V100','M5 50H39'],
+ o:[60,'M42 56C30 44 8 50 8 75 8 107 50 107 50 75 50 66 47 60 42 56'],
+ g:[58,'M46 62C38 44 8 46 8 75 8 106 40 106 46 84','M46 50V126C46 154 14 153 8 137'],
+ i:[26,'M12 50V100','M12 26h.1'],
+ h:[60,'M10 0V100V70C12 44 48 44 48 72V100'],
+ p:[60,'M10 50V150V72C14 44 50 44 50 75 50 106 16 106 10 86']};
+
+let S={n:0,step:0,won:[],open:false}, round=0;
+try{S.won=JSON.parse(localStorage.getItem('sound-theatre-won'))||[]}catch{}
+
+/* sound */
+let ac,src;const buf={};
+function say(k){
+ const d=window.SOUNDS?.[k]; if(!d)return 0;
+ try{
+  ac??=new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running')ac.resume();
+  if(!buf[k]){const b=atob(d),n=b.length>>1,a=ac.createBuffer(1,n,16000),c=a.getChannelData(0);
+   for(let i=0;i<n;i++){let v=b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8;c[i]=(v>32767?v-65536:v)/32768}
+   let p=0;for(const v of c)p=Math.max(p,Math.abs(v));for(let i=0;i<n;i++)c[i]*=.85/(p||1);buf[k]=a}
+  try{src?.stop()}catch{}
+  src=ac.createBufferSource();src.buffer=buf[k];src.connect(ac.destination);src.start();
+  return buf[k].duration*1000;
+ }catch{return 0}
+}
+const kind=u=>u.length>1?'t':V.includes(u)?'v':'';
+const cls=u=>'tile '+kind(u)+(u.length>1?' wide':'');
+const later=(f,ms)=>{const r=round;setTimeout(()=>r===round&&f(),ms)};
+
+function draw(){
+ round++;document.querySelectorAll('.bit').forEach(b=>b.remove());
+ const W=WORDS[S.n];
+ $('#scene').innerHTML=W.bg+`<g id="hero"><use href="#${W.w}" x="${S.n===0?290:285}" y="${W.y}" width="230" height="230"/></g>`;
+ stage.classList.remove('party');curtain();
+ $('#pals').innerHTML=WORDS.map((o,i)=>`<button id="p${i}" aria-current="${i===S.n}" aria-label="Word ${i+1}${S.won.includes(i)?', finished':''}">${S.won.includes(i)?`<svg><use href="#${o.w}"/></svg>`:i+1}</button>`).join('');
+ document.querySelectorAll('#pals button').forEach((b,i)=>b.onclick=()=>go(i,0));
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',i===S.step));
+ [read,build,write][S.step](W);
+}
+function curtain(){stage.classList.toggle('open',S.open);$('#scene').setAttribute('aria-label',S.open?'A picture of a '+WORDS[S.n].w:'A closed curtain')}
+function go(n,step){if(n!==S.n)S.open=false;S.n=n;S.step=step;if(step)S.open=true;draw()}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>go(S.n,i));
+
+/* 1 Read: slide through the sounds, then the curtain opens */
+function read(W){
+ play.innerHTML=`<p class="hint" id="h">Tap each letter. Then slide to read the word.</p>
+ <div class="row">${W.u.map(u=>`<button class="${cls(u)}">${u}</button>`).join('')}</div>
+ <input type="range" id="slide" min="0" max="100" value="0" aria-label="Slide to read the word">
+ <button class="big" id="next" ${S.open?'':'hidden'}>Build it</button>`;
+ const T=[...play.querySelectorAll('.tile')],R=$('#slide');let at=-1,done=false;
+ const lit=i=>T.forEach((t,j)=>t.classList.toggle('lit',i===j));
+ T.forEach((t,i)=>t.onclick=()=>{lit(i);say(W.u[i]);later(()=>lit(-1),600)});
+ R.oninput=()=>{
+  if(done)return;
+  const v=+R.value,i=Math.min(T.length-1,Math.floor(v/92*T.length));
+  if(v>2&&i>at){at=i;lit(i);say(W.u[i])}
+  if(v>=97){done=true;later(()=>{T.forEach(t=>t.classList.add('lit'));say('w-'+W.w);S.open=true;curtain();$('#h').textContent='You read it!';$('#next').hidden=false},450)}
+ };
+ R.onchange=()=>{later(()=>{R.value=0;at=-1;done=false;lit(-1)},done?1700:150)};
+ $('#next').onclick=()=>go(S.n,1);
+}
+
+/* 2 Build: drag or tap tiles into the boxes */
+function build(W){
+ const all=[...W.u,...W.x].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ play.innerHTML=`<div class="row"><button class="quiet" id="hear">Hear the word</button></div>
+ <div class="row" id="slots">${W.u.map(u=>`<div class="slot ${u.length>1?'wide':''}"></div>`).join('')}</div>
+ <p class="hint" id="h">Drag the letters into the boxes.</p>
+ <div class="row" id="bank">${all.map(u=>`<button class="${cls(u)}" data-u="${u}">${u}</button>`).join('')}</div>`;
+ const slots=[...play.querySelectorAll('.slot')];let left=W.u.length;
+ $('#hear').onclick=()=>say('w-'+W.w);later(()=>say('w-'+W.w),350);
+ function drop(t,i){
+  const u=t.dataset.u;
+  if(i<0)return;
+  if(W.u[i]!==u||slots[i].firstChild){say(u);t.classList.remove('no');void t.offsetWidth;t.classList.add('no');$('#h').textContent='Listen to that sound. Try another one.';return}
+  slots[i].innerHTML=`<div class="${cls(u)}">${u}</div>`;t.classList.add('used');t.disabled=true;const ms=say(u);
+  $('#h').textContent='Yes!';
+  if(!--left)later(()=>{const m=say('w-'+W.w);$('#h').textContent='You built it!';$('#bank').innerHTML='<button class="big" id="next">Write it</button>';$('#next').onclick=()=>go(S.n,2)},ms+250);
+ }
+ play.querySelectorAll('#bank .tile').forEach(t=>{
+  let x,y,id=null,moved;
+  t.onpointerdown=e=>{id=e.pointerId;x=e.clientX;y=e.clientY;moved=false;t.setPointerCapture(id)};
+  t.onpointermove=e=>{if(e.pointerId!==id)return;const a=e.clientX-x,b=e.clientY-y;if(Math.hypot(a,b)>8)moved=true;if(moved){t.classList.add('drag');t.style.translate=`${a}px ${b}px`}};
+  const end=()=>{id=null;t.classList.remove('drag');t.style.translate=''};
+  t.onpointerup=e=>{if(e.pointerId!==id)return;
+   if(moved){let best=-1,bd=90;slots.forEach((s,i)=>{const r=s.getBoundingClientRect(),d=Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2);if(d<bd){bd=d;best=i}});end();drop(t,best)}else end()};
+  t.onpointercancel=end;
+  t.onclick=()=>{if(moved){moved=false;return}drop(t,slots.findIndex(s=>!s.firstChild))};
+ });
+}
+
+/* 3 Write: follow each stroke in the right order and direction */
+function write(W){
+ let x=0,g='';const strokes=[];
+ W.u.forEach(u=>[...u].forEach((c,ci)=>{const [w,...ps]=L[c];
+  ps.forEach((d,i)=>{g+=`<g transform="translate(${x} 0)"><path class="gd" d="${d}"/><path class="ink ${kind(u)}" d="${d}" visibility="hidden"/></g>`;
+   strokes.push({x,end:i===ps.length-1&&ci===u.length-1?u:''})});x+=w+16}));
+ x-=16;
+ play.innerHTML=`<p class="hint" id="h">Start at the yellow dot. Follow it with your finger.</p>
+ <svg id="paper" viewBox="-14 -14 ${x+28} 178" role="img" aria-label="Trace the word ${W.w}" overflow="hidden">
+ ${[[0,'#e0566a'],[50,'#4d7fe8'],[100,'#4d7fe8'],[150,'#e0566a']].map(([y,c])=>`<path d="M-2000 ${y}H3000" stroke="${c}" stroke-width="1.6"/>`).join('')}
+ ${g}<circle id="dot" r="9" fill="#ffc52e" stroke="#221d4f" stroke-width="3"/></svg>
+ <button class="quiet" id="again">Start again</button>`;
+ const P=$('#paper'),D=$('#dot'),inks=[...P.querySelectorAll('.ink')];
+ strokes.forEach((s,i)=>{s.el=inks[i];s.len=s.el.getTotalLength();s.pts=[];const n=Math.max(1,Math.round(s.len/2));for(let k=0;k<=n;k++){const p=s.el.getPointAtLength(s.len*k/n);s.pts.push([p.x+s.x,p.y])}s.at=0});
+ let cur=0,down=false,last=null,demo=0;
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const put=p=>{D.setAttribute('cx',p[0]);D.setAttribute('cy',p[1])};
+ put(strokes[0].pts[0]);
+ const my=round;
+ (function loop(){ // the dot shows the way until the child touches
+  if(my!==round||!strokes[cur])return;
+  const s=strokes[cur];
+  if(!down&&!calm){demo++;const span=s.pts.length-s.at,k=Math.max(0,demo-40);put(s.pts[Math.min(s.pts.length-1,s.at+Math.floor(k*.8))]);if(k*.8>span+25)demo=0}
+  requestAnimationFrame(loop)})();
+ function step(p){
+  const s=strokes[cur];if(!s)return;
+  let b=-1,bd=24;for(let i=s.at;i<=Math.min(s.pts.length-1,s.at+12);i++){const d=Math.hypot(s.pts[i][0]-p[0],s.pts[i][1]-p[1]);if(d<bd){bd=d;b=i}}
+  if(b<0)return;
+  s.at=b;const f=b/(s.pts.length-1);
+  s.el.setAttribute('visibility','visible');s.el.style.strokeDasharray=`${s.len*f+.01} 9999`;put(s.pts[b]);
+  if(s.pts.length<4||b>=s.pts.length-4){
+   s.el.style.strokeDasharray='';down=false;demo=0;cur++;
+   const ms=s.end?say(s.end):0;
+   if(strokes[cur])put(strokes[cur].pts[0]);else{D.remove();later(win,ms+250)}
+  }
+ }
+ const pos=e=>{const m=P.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]};
+ P.onpointerdown=e=>{if(!strokes[cur])return;try{P.setPointerCapture(e.pointerId)}catch{}down=true;last=pos(e);put(strokes[cur].pts[strokes[cur].at]);step(last)};
+ P.onpointermove=e=>{if(!down)return;for(const v of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const q=pos(v),n=Math.ceil(Math.hypot(q[0]-last[0],q[1]-last[1])/5)||1,o=last;for(let i=1;i<=n&&down;i++)step([o[0]+(q[0]-o[0])*i/n,o[1]+(q[1]-o[1])*i/n]);last=q}};
+ P.onpointerup=P.onpointercancel=()=>{down=false;demo=0};
+ $('#again').onclick=()=>draw();
+}
+function win(){
+ if(!S.won.includes(S.n))S.won.push(S.n);
+ try{localStorage.setItem('sound-theatre-won',JSON.stringify(S.won))}catch{}
+ const b=$('#p'+S.n);b.innerHTML=`<svg><use href="#${WORDS[S.n].w}"/></svg>`;
+ stage.classList.add('party');$('#h').textContent='You did it!';
+ const m=say('w-'+WORDS[S.n].w);later(()=>say('yay'),m+200);
+ $('#again').outerHTML='<button class="big" id="next">Next word</button>';$('#next').onclick=()=>go((S.n+1)%WORDS.length,0);
+ for(let i=0;i<36;i++){const c=document.createElement('i');c.className='bit';c.style.cssText=`left:${Math.random()*98}%;background:${['#ffc52e','#d92f3c','#2457d6','#54bd4a'][i%4]};animation-delay:${Math.random()*.7}s`;document.body.append(c);setTimeout(()=>c.remove(),3200)}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+const start=d=>{if(d&&Number.isInteger(d.n)&&WORDS[d.n])S={...S,...d};draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

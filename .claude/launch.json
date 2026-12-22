@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "app", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8124", "--bind", "127.0.0.1", "--directory", "app"], "port": 8124 },
+    { "name": "site", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8125", "--bind", "127.0.0.1", "--directory", "docs"], "port": 8125 }
+  ]
+}
