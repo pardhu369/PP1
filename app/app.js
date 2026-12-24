@@ -8,6 +8,7 @@ const lessonOf=w=>LESSONS.findIndex(l=>l.words.includes(w));
 let V={v:'home'},round=0;                 // V: which screen is showing
 const later=(f,ms)=>{const r=round;setTimeout(()=>r===round&&f(),ms)};
 const pic=w=>`<svg class="pic" viewBox="0 0 200 200" aria-hidden="true">${PIC[w]}</svg>`;
+const lion=()=>`<svg class="lion" viewBox="0 0 200 200" aria-hidden="true">${LION}</svg>`;
 // Letters are drawn from the handwriting strokes, so reading and writing look the same
 function glyph(t){let x=0,g='';for(const c of t){const [w,...p]=STROKES[c];g+=p.map(d=>`<path transform="translate(${x} 0)" d="${d}"/>`).join('');x+=w+12}return `<svg class="glyph" viewBox="-6 -10 ${x} 172" aria-hidden="true">${g}</svg>`}
 const tile=(u,tag='button',x='')=>`<${tag} class="tile ${kind(u)} ${u.length>1?'w2':''}" data-u="${u}" ${tag==='button'?`aria-label="${u}"`:''} ${x}>${glyph(u)}</${tag}>`;
@@ -17,14 +18,17 @@ function show(v){V=v;round++;document.querySelectorAll('.bit').forEach(b=>b.remo
 
 /* ---- home ---- */
 function home(){
- const cast=['frog','sun','pug','crab','cat','sloth'],i=dayNo()%4,done=PROG.days[dayNo()];
+ const done=PROG.days[dayNo()],left=toRecord();
  APP.innerHTML=`<div class="home"><div class="stage"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice"><path fill="#7a1420" d="M0 0h800v400H0z"/></svg><div class="curtain l"></div><div class="curtain r"></div>
- <div class="sign"><h1>Sound theatre</h1><div class="cast">${[0,1,2].map(k=>pic(cast[i+k])).join('')}</div>
+ <div class="sign"><h1>Sound theatre</h1><button class="cast" id="leo" aria-label="Hear Leo the lion">${lion()}<span>Hello! Tap a lesson, or start today's show.</span></button>
  <button class="big" id="today">${done?'Play another show':"Start today's show"}</button></div></div>
- <main class="wrap"><div class="bar"><button class="quiet" id="abc">Letters a to z</button><button class="quiet" id="grown">Grown-ups</button></div>
- ${toRecord()?`<button class="note" id="todo"><b>Grown-ups: record the letter sounds first</b><span>${toRecord()} left. Until then the device voice only comes close.</span></button>`:''}<h2>Lessons</h2><div class="lessons">${LESSONS.map((l,n)=>{const k=l.words.filter(known).length;return `<button class="lesson" id="l${n}" style="background:${COL[n%7]}">${pic(l.words.find(w=>PIC[w]))}<b>${l.name}</b><span>${k} of ${l.words.length} words</span><div class="meter"><i style="width:${k/l.words.length*100}%"></i></div></button>`}).join('')}</div></main></div>`;
+ <main class="wrap"><h2>Menu</h2><div class="menu">
+ <button class="menu-card" id="abc" style="background:var(--blue)">${glyph('a')}<b>Letters</b><span>a to z</span></button>
+ <button class="menu-card" id="grown" style="background:var(--team)"><b>Grown-ups</b><span>${left?left+' sounds to record':'Settings for parents'}</span></button></div>
+ <h2>English</h2><div class="lessons">${LESSONS.map((l,n)=>{const k=l.words.filter(known).length;return `<button class="lesson" id="l${n}" style="background:${COL[n%7]}">${pic(l.words.find(w=>PIC[w]))}<b>${l.name}</b><span>${k} of ${l.words.length} words</span><div class="meter"><i style="width:${k/l.words.length*100}%"></i></div></button>`}).join('')}</div></main></div>`;
  $('#today').onclick=()=>start(today(),{v:'home'},true);
- if($('#todo'))$('#todo').onclick=()=>show({v:'grown'});$('#abc').onclick=()=>show({v:'letters'});$('#grown').onclick=()=>show({v:'grown'});
+ $('#leo').onclick=()=>sayText($('#leo span').textContent);
+ $('#abc').onclick=()=>show({v:'letters'});$('#grown').onclick=()=>show({v:'grown'});
  LESSONS.forEach((_,n)=>$('#l'+n).onclick=()=>show({v:'lesson',n}));
 }
 // Three new words, up to five old ones, one letter to practise and one game
@@ -69,9 +73,10 @@ function game(){
  miss=0;
  APP.innerHTML=`<div class="game"><div class="stage" id="stage"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" id="scene"></svg><button class="bubble" id="bub" hidden></button><div class="curtain l"></div><div class="curtain r"></div>
  <div class="top"><button class="round" id="back" aria-label="Stop and go back">${ICON.back}</button><div class="dots" role="img" aria-label="Step ${V.i+1} of ${V.q.length}">${V.q.map((_,i)=>`<i class="${i<V.i?'on':i===V.i?'now':''}"></i>`).join('')}</div><button class="round" id="hear" aria-label="Hear it" hidden>${ICON.ear}</button></div></div>
- <main class="panel" id="panel"></main></div>`;
- $('#back').onclick=()=>show(V.back);
+ <main class="panel"><button class="coach" id="leo" aria-label="Hear Leo the lion">${lion()}<span class="hint" id="h">You can do it!</span></button><div id="panel"></div></main></div>`;
+ $('#back').onclick=()=>show(V.back);$('#leo').onclick=()=>sayText($('#h').textContent);
  if(it.w)scene(it.w,it.g==='build'&&V.q[V.i-1]?.w===it.w||it.g==='write');else scene(null,true);
+ hint(({read:'Tap each letter. Then slide to read the word.',build:'Listen. Then drag the letters into the boxes.',write:'Start at the yellow dot. Follow it with your finger.',letter:'Start at the yellow dot. Follow it with your finger.',find:'Read the word. Then tap its picture.',sort:'Which sound can you hear? Feed the right monster.',chain:'Change one letter to make a new word. Listen!'})[it.g]);
  ({read:gRead,build:gBuild,write:gWrite,letter:gLetter,find:gFind,sort:gSort,chain:gChain})[it.g](it);
 }
 function scene(w,open){
@@ -84,7 +89,7 @@ function scene(w,open){
 }
 function curtain(o,w){$('#stage').classList.toggle('open',!!o);$('#scene').setAttribute('aria-label',!o?'A closed curtain':PIC[w]?'A picture of: '+w:'A friendly frog')}
 const hearWord=w=>{const h=$('#hear');h.hidden=false;h.onclick=()=>say('w-'+w)};
-const hint=t=>$('#h').textContent=t;
+const hint=t=>{const h=$('#h');if(!h)return;h.textContent=t;const c=$('#leo');if(c){c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop')}};
 // Shows the button that moves on. `it.mark` steps record how the child did.
 function done(it,text){
  if(it.mark)mark(it.w,miss<2);
@@ -123,7 +128,7 @@ const shake=e=>{e.classList.remove('no');void e.offsetWidth;e.classList.add('no'
 /* 1 Read: slide through the sounds, then the curtain opens */
 function gRead(it){
  const w=it.w,U=units(w);
- $('#panel').innerHTML=`<p class="hint" id="h">Tap each letter. Then slide to read the word.</p><div class="row ${U.length>3?'long':''}">${U.map(u=>tile(u)).join('')}</div>
+ $('#panel').innerHTML=`<div class="row ${U.length>3?'long':''}">${U.map(u=>tile(u)).join('')}</div>
  <input type="range" id="slide" min="0" max="100" value="0" aria-label="Slide to read the word"><div class="foot" id="foot"></div>`;
  const T=$$('.tile'),R=$('#slide'),lit=i=>T.forEach((t,j)=>t.classList.toggle('lit',i===j));let at=-1,end=false,first=true;
  T.forEach((t,i)=>t.onclick=()=>{lit(i);say(sound(w,i));later(()=>lit(-1),600)});
@@ -142,7 +147,7 @@ function decoys(U){
  return out}
 function gBuild(it){
  const w=it.w,U=units(w);let left=U.length;
- $('#panel').innerHTML=`<p class="hint" id="h">Listen. Then drag the letters into the boxes.</p><div class="row ${U.length>3?'long':''}">${U.map(u=>`<div class="slot ${u.length>1?'w2':''}"></div>`).join('')}</div><div class="row long" id="bank">${mix([...U,...decoys(U)]).map(u=>tile(u)).join('')}</div><div class="foot" id="foot"></div>`;
+ $('#panel').innerHTML=`<div class="row ${U.length>3?'long':''}">${U.map(u=>`<div class="slot ${u.length>1?'w2':''}"></div>`).join('')}</div><div class="row long" id="bank">${mix([...U,...decoys(U)]).map(u=>tile(u)).join('')}</div><div class="foot" id="foot"></div>`;
  const slots=$$('.slot');hearWord(w);later(()=>say('w-'+w),400);
  const drop=(t,i)=>{const u=t.dataset.u;
   if(i<0)return;
@@ -163,7 +168,7 @@ function trace(U,finish,gap=16){
  for(const [u,sd] of U)[...u].forEach((c,ci)=>{const [w,...ps]=STROKES[c];
   ps.forEach((d,i)=>{g+=`<g transform="translate(${x} 0)"><path class="gd" d="${d}"/><path class="ink ${kind(u)}" d="${d}" visibility="hidden"/></g>`;st.push({x,end:i===ps.length-1&&ci===u.length-1?sd:''})});x+=w+gap});
  x-=gap;
- $('#panel').innerHTML=`<p class="hint" id="h">Start at the yellow dot. Follow it with your finger.</p><svg id="paper" viewBox="-14 -14 ${x+28} 178" role="img" aria-label="Trace the letters" overflow="hidden">${[[0,'#e0566a'],[50,'#4d7fe8'],[100,'#4d7fe8'],[150,'#e0566a']].map(([y,c])=>`<path d="M-3000 ${y}H4000" stroke="${c}" stroke-width="1.6"/>`).join('')}${g}<circle id="dot" r="9" fill="#ffc52e" stroke="#221d4f" stroke-width="3"/></svg><div class="foot" id="foot"><button class="quiet" id="again">Start again</button></div>`;
+ $('#panel').innerHTML=`<svg id="paper" viewBox="-14 -14 ${x+28} 178" role="img" aria-label="Trace the letters" overflow="hidden">${[[0,'#e0566a'],[50,'#4d7fe8'],[100,'#4d7fe8'],[150,'#e0566a']].map(([y,c])=>`<path d="M-3000 ${y}H4000" stroke="${c}" stroke-width="1.6"/>`).join('')}${g}<circle id="dot" r="9" fill="#ffc52e" stroke="#221d4f" stroke-width="3"/></svg><div class="foot" id="foot"><button class="quiet" id="again">Start again</button></div>`;
  const Q=$('#paper'),D=$('#dot'),ink=$$('.ink'),my=round;
  st.forEach((s,i)=>{s.el=ink[i];s.len=s.el.getTotalLength();s.at=0;const n=Math.max(1,Math.round(s.len/2));s.pts=Array.from({length:n+1},(_,k)=>{const p=s.el.getPointAtLength(s.len*k/n);return[p.x+s.x,p.y]})});
  let cur=0,down=false,last,demo=0;
@@ -190,7 +195,7 @@ function gFind(it){
  const near=mix(others.filter(x=>x[0]===w[0]||x.slice(-2)===w.slice(-2)))[0],pick=[w];if(near)pick.push(near);
  for(const x of mix(others)){if(pick.length>2)break;if(!pick.includes(x)&&!ALIKE.some(g=>g.includes(x)&&pick.some(y=>g.includes(y))))pick.push(x)}
  const U=units(w);
- $('#panel').innerHTML=`<p class="hint" id="h">Read the word. Then tap its picture.</p><div class="row ${U.length>3?'long':''}">${U.map(u=>tile(u)).join('')}</div><div class="pick">${mix(pick).map(x=>`<button data-w="${x}" aria-label="Picture of ${x}">${pic(x)}</button>`).join('')}</div><div class="foot" id="foot"></div>`;
+ $('#panel').innerHTML=`<div class="row ${U.length>3?'long':''}">${U.map(u=>tile(u)).join('')}</div><div class="pick">${mix(pick).map(x=>`<button data-w="${x}" aria-label="Picture of ${x}">${pic(x)}</button>`).join('')}</div><div class="foot" id="foot"></div>`;
  $$('.tile').forEach((t,i)=>t.onclick=()=>say(sound(w,i)));
  $$('.pick button').forEach(b=>b.onclick=()=>{if($('#next'))return say('w-'+b.dataset.w);
   if(b.dataset.w===w){say('w-'+w);curtain(true,w);b.classList.add('lit');hearWord(w);miss=miss?2:0;done(it,'Yes!')}
@@ -206,7 +211,7 @@ const monster=(k,c,d)=>`<button data-k="${k}" aria-label="Monster that eats ${k}
 function gSort(it){
  const [a,b]=LESSONS[it.n].sort,Q=sortWords(it.n);let i=0;
  const ks=k=>k.length>1&&!IPA[k]?[...k].map(c=>SAME[c]||c):k;
- $('#panel').innerHTML=`<p class="hint" id="h">Which sound can you hear? Feed the right monster.</p><div class="row" id="plate" style="min-height:100px"></div><div class="mons">${monster(a,'#e8553f','#b9302a')}${monster(b,'#3f8fe8','#2457d6')}</div><div class="foot" id="foot"></div>`;
+ $('#panel').innerHTML=`<div class="row" id="plate" style="min-height:100px"></div><div class="mons">${monster(a,'#e8553f','#b9302a')}${monster(b,'#3f8fe8','#2457d6')}</div><div class="foot" id="foot"></div>`;
  const M=$$('.mons button');
  const next=()=>{const w=Q[i];if(!w){$('#hear').hidden=true;$('#plate').innerHTML='';say('yay');done({...it,win:1},'The monsters are full!');return}
   scene(w,true);hearWord(w);$('#plate').innerHTML=`<button class="card" aria-label="${w}">${glyph(w)}</button>`;later(()=>say('w-'+w),350);
@@ -242,6 +247,6 @@ function gChain(it){
    if(u!==good){miss++;shake(t);say([SAME[u]||u,'w-'+to]);hint('Not that one. Listen again.');return}
    s.classList.add('full');s.innerHTML=tile(u,'div');$('#bank').innerHTML='';hint('Yes!');i++;const m=say(SAME[u]||u);later(()=>{const k=say('w-'+to);scene(to,true);later(next,k+900)},m+150)};
   $$('#bank .tile').forEach(t=>dragTap(t,()=>[s],()=>drop(t),()=>drop(t)))};
- $('#panel').innerHTML=`<p class="hint" id="h"></p><div class="row" id="mid"></div><div class="row" id="bank" style="min-height:90px"></div><div class="foot" id="foot"></div>`;
+ $('#panel').innerHTML=`<div class="row" id="mid"></div><div class="row" id="bank" style="min-height:90px"></div><div class="foot" id="foot"></div>`;
  scene(C[0],true);next();
 }

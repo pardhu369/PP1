@@ -79,6 +79,8 @@ cloth:S('M8 34h184',wood2,7)+P('M34 34h132v120q-16 20-33 4t-33 4-33-2-33-6z','#4
 sloth:S('M4 34q96 14 192 0',wood2,15)+S('M60 104 48 34M140 104l12-70','#9a7a5c',19)+S('M40 28l4 18M50 28l2 18M150 28l-2 18M160 28l-4 18','#f7e2c4',5)+E(100,142,54,50,'#9a7a5c')+E(100,152,32,34,'#c4a27e')+C(100,96,44,'#9a7a5c')+E(100,100,34,30,'#f2dfc2')+P('M66 94q10-14 26-4l-8 16q-14 0-18-12zM134 94q-10-14-26-4l8 16q14 0 18-12z','#6b4a36')+EYE(82,118,96,5)+E(100,104,8,6,K)+S('M86 114q14 10 28 0',K,4),
 math:R(16,14,168,172,'#7a2fc0',18)+R(16,150,168,36,'#5e1f9a',18)+S('M42 60h34M59 43v34M124 60h34M46 116l26 28M72 116l-26 28M124 130h34','#fff',11)+C(141,112,6,'#fff')+C(141,148,6,'#fff')
 };
+// Coach, not a lesson picture: keep it out of PIC so Read and find never offers it
+const LION=C(100,108,86,'#e07a1f')+C(100,108,70,'#f0a028')+C(52,62,20,'#f0a028')+C(148,62,20,'#f0a028')+C(52,62,10,'#ffe3a0')+C(148,62,10,'#ffe3a0')+E(100,124,46,38,'#ffe3a0')+EYE(76,124,100,9)+E(100,124,16,11,'#d9465a')+P('M92 116h16l-8 10z','#a62b3a')+S('M84 140q16 14 32 0',K,5)+C(64,128,8,'#ff8f5c')+C(136,128,8,'#ff8f5c')+S('M70 118h-18M70 128h-20M130 118h18M130 128h20','#e07a1f',4);
 // Pairs too alike to offer together in "Read and find"
 const ALIKE=[['dog','pug'],['bin','trash'],['cup','sip','jug'],['pot','lid','dish'],['hut','shed','shop'],['hand','thumb'],['stem','thorn','mint'],['sum','math'],['kid','men','cub'],['pond','land'],['tap','pump','drop'],['tub','sub','ship']];
 const SEA=['fish','ship','sub','crab'];

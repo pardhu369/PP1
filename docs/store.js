@@ -89,4 +89,10 @@ function say(k){
  const n=++seqN,l=[].concat(k);let ms=0;
  l.forEach((x,i)=>{if(!i)ms=play1(x)+60;else{setTimeout(()=>n===seqN&&play1(x),ms);ms+=lengthOf(x)+60}});
  return ms}
+function sayText(t){
+ wake();try{src?.stop()}catch{}
+ try{if(TTS?.speaking||TTS?.pending)TTS.cancel()}catch{}
+ if(!TTS||!t)return 0;
+ try{const u=new SpeechSynthesisUtterance(t),v=deviceVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=.9;speak.now=u;TTS.speak(u)}catch{return 0}
+ return 600+t.length*75}
 const toRecord=()=>window.CLIP?0:Object.keys(IPA).filter(s=>!VOICE[s]?.b).length;

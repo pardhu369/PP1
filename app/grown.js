@@ -3,7 +3,7 @@ let gate=null;
 function grown(){
  if(!V.in){
   gate??=[6+rnd(4),6+rnd(4)];
-  APP.innerHTML=`<div class="head val" style="background:var(--team)"><button class="round" id="back" aria-label="Back">${ICON.back}</button><h1>Grown-ups</h1></div><main class="wrap plain"><section><form id="gate"><p><label for="sum">For grown-ups only: what is ${gate[0]} × ${gate[1]}?</label></p><div class="bar"><input id="sum" inputmode="numeric" autocomplete="off" size="5"><button class="big">Open</button></div><p id="h" role="status"></p></form></section></main>`;
+  APP.innerHTML=`<div class="head val" style="background:var(--team)"><button class="round" id="back" aria-label="Back">${ICON.back}</button><h1>Grown-ups</h1></div><main class="wrap plain"><section><form id="gate"><p><label for="sum">Settings for parents. What is ${gate[0]} × ${gate[1]}?</label></p><div class="bar"><input id="sum" inputmode="numeric" autocomplete="off" size="5"><button class="big">Open</button></div><p id="h" role="status"></p></form></section></main>`;
   $('#back').onclick=()=>show({v:'home'});
   $('#gate').onsubmit=e=>{e.preventDefault();if(+$('#sum').value===gate[0]*gate[1]){gate=null;show({v:'grown',in:1})}else{hint('Not quite. Try again.');$('#sum').select()}};
   $('#sum').focus();return}
